@@ -6,18 +6,18 @@ import {
   LuCalendar,
   LuLock,
   LuUserPlus,
-  LuChartNoAxesColumnIncreasing,
 } from "react-icons/lu";
 import * as zod from "zod";
 import { useForm } from "react-hook-form";
-import {zodResolver}from '@hookform/resolvers/zod'
-import axios from "axios";
+import { zodResolver } from "@hookform/resolvers/zod";
+import axios, { isAxiosError } from "axios";
 import toast from "react-hot-toast";
+import { RotatingLines } from "react-loader-spinner";
+import { useState } from "react";
+import { useNavigate } from "react-router";
 
-
-
-
- const RegisterSchema = zod.object({
+const RegisterSchema = zod
+  .object({
     name: zod
       .string()
       .nonempty("Name is Required")
@@ -45,7 +45,7 @@ import toast from "react-hot-toast";
       },
       { error: "You should be more than 16 years old" },
     ),
-    gender: zod.enum(["male", "female"],"Select a Gender"),
+    gender: zod.enum(["male", "female", ""], "Select a Gender"),
     password: zod
       .string()
       .nonempty("Password is Required")
@@ -54,32 +54,59 @@ import toast from "react-hot-toast";
         "Min. 8 chars: 1 uppercase, 1 lowercase, 1 number, 1 symbol",
       ),
     rePassword: zod.string().nonempty("Password is Required"),
-  }).refine((data)=> data.password === data.rePassword,{error:"Password is not matched", path:['rePassword']});
+  })
+  .refine((data) => data.password === data.rePassword, {
+    error: "Password is not matched",
+    path: ["rePassword"],
+  });
 
-
+type RegesterValue = {
+  name: string;
+  username: string;
+  email: string;
+  dateOfBirth: Date;
+  gender: "male" | "female" | "";
+  password: string;
+  rePassword: string;
+};
 
 export default function Signup() {
- 
+  const nav = useNavigate()
+  const [loading, setloading] = useState(false);
 
-  const { handleSubmit, register, formState } = useForm({
+  const { handleSubmit, register, formState } = useForm<RegesterValue>({
     defaultValues: {
       name: "",
       username: "",
       email: "",
-      dateOfBirth: "",
+      dateOfBirth: new Date(),
       gender: "",
       password: "",
       rePassword: "",
     },
-    resolver:zodResolver(RegisterSchema)
+    resolver: zodResolver(RegisterSchema),
   });
- async function SendRegisteredApi(values: object) {
-    console.log(values);
-   const {data} = await axios.post('https://route-posts.routemisr.com/users/signup',values).catch((err)=>{
-    console.log (err.response.data.message)
-    toast.error(err.response.data.message)
-   })
-   console.log(data)
+  async function SendRegisteredApi(values: RegesterValue) {
+    setloading(true);
+    try {
+      const { data } = await axios.post(
+        "https://route-posts.routemisr.com/users/signup",
+        values,
+      );
+
+      toast.success(data.message);
+
+      setTimeout(() => {
+        nav('/auth/login')
+      }, 2000);
+      
+    } catch (error) {
+      if (isAxiosError(error)) {
+        toast.error(error.response?.data.message);
+      }
+    } finally {
+      setloading(false);
+    }
   }
 
   return (
@@ -164,7 +191,7 @@ export default function Signup() {
             <LuCalendar className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base" />
             <input
               id="dateOfBirth"
-              {...register("dateOfBirth",{valueAsDate:true})}
+              {...register("dateOfBirth", { valueAsDate: true })}
               type="date"
               aria-label="Birthday"
               className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition"
@@ -208,12 +235,35 @@ export default function Signup() {
             {formState.errors.rePassword?.message}
           </p>
         )}
+
         <button
           type="submit"
+          disabled ={loading}
           className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-2.5 text-sm transition cursor-pointer shadow-sm"
         >
-          <LuUserPlus className="text-base" />
-          <span>Create Account</span>
+          {loading ? (
+
+            <>
+              <RotatingLines
+              visible={true}
+              height="22"
+              width="22"
+              color="grey"
+              strokeWidth="5"
+              animationDuration="0.75"
+              ariaLabel="rotating-lines-loading"
+              wrapperStyle={{}}
+              wrapperClass=""
+            />
+            <span>Creating Account .... </span>
+            </>
+
+          ) : (
+            <>
+              <LuUserPlus className="text-base" />
+              <span>Create Account</span>
+            </>
+          )}
         </button>
       </form>
     </div>
