@@ -6,14 +6,16 @@ import Login from "../Components/Layouts/Login/Login";
 import Signup from "../Components/Layouts/Signup/Signup";
 import Posts from "../Components/Layouts/Posts/Posts";
 import Profile from "../Components/Layouts/Profile/Profile";
+import { ProtectedRouting, ProtectedRoutingloggedin } from "./ProtectedRouting";
 
 export const routes = createBrowserRouter([
-{ path: "", element: <Navigate to="/auth/login" replace />, },
-{path:"home",Component:Main,children:[
-    {path:"feeds",Component:Posts},
-    {path:"profile",Component:Profile},
+    
+{ path: "", element: <ProtectedRouting><Navigate to="/home/feeds" replace /></ProtectedRouting> , },
+{path:"home",element: <ProtectedRouting><Main/></ProtectedRouting>,children:[
+    {path:"feeds",element:<ProtectedRouting><Posts/></ProtectedRouting>},
+    {path:"profile",element:<ProtectedRouting><Profile/></ProtectedRouting>},
 ]},
-{path:"auth",Component:Auth,children:[
+{path:"auth",element:<ProtectedRoutingloggedin><Auth/></ProtectedRoutingloggedin>,children:[
     
     {index:true ,Component:Login},
     {path:"login",Component:Login},

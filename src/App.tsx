@@ -1,7 +1,7 @@
 import { RouterProvider } from "react-router";
 import "./App.css";
 import { routes } from "./Routes/Router";
-import toast, { Toaster } from 'react-hot-toast';
+import  { Toaster } from 'react-hot-toast';
 import { AuthContextProvider } from "./Contexts/AuthContext";
 
 

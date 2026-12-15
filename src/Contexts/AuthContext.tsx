@@ -1,7 +1,12 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
-import { set } from "zod";
+import { createContext, useState, type ReactNode } from "react";
 
-export const AuthContext = createContext();
+export type authType = {
+  token :string|null,
+  SetTokenData: (data:string)=> void,
+  removeToken: ()=> void,
+}
+
+export const AuthContext = createContext<authType|null>(null);
 
 export function AuthContextProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<null | string>(() =>

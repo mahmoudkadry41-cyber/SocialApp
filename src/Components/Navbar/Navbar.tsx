@@ -7,9 +7,11 @@ import {
 } from "react-icons/lu";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../Contexts/AuthContext";
+import { authType } from "../../Contexts/AuthContext";
+
 
 export default function Navbar() {
-  const { token, removeToken } = useContext(AuthContext);
+  const { token, removeToken } = useContext<authType>(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 
