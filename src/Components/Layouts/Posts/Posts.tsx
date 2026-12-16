@@ -7,6 +7,7 @@ import {
   LuMessageCircle,
   LuShare2,
 } from "react-icons/lu";
+import Post from "../Post/Post";
 
 export default function Posts() {
   return (
@@ -78,7 +79,7 @@ export default function Posts() {
         </p>
       </div>
 
-     
+     <Post/>
     </div>
   );
 }
