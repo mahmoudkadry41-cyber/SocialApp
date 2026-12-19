@@ -1,24 +1,21 @@
 import axios from "axios";
 import { useContext, useState } from "react";
-import {
-  LuHeart,
-  LuMessageCircle,
-  LuShare2,
-  LuEllipsisVertical,
-  LuPencil,
-  LuTrash2,
-} from "react-icons/lu";
+import { LuHeart, LuMessageCircle, LuShare2 } from "react-icons/lu";
 import { AuthContext } from "../../../Contexts/AuthContext";
 import type { Post } from "../../../Types/Posts.type";
+import { Skeleton, Dropdown, Button } from "@heroui/react";
+
 import {
-  Skeleton,
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-} from "@heroui/react";
+  EllipsisVertical,
+  Pencil,
+} from "@gravity-ui/icons";
+import { Description, Header, Kbd, Label, Separator } from "@heroui/react";
+
 import { useQuery } from "@tanstack/react-query";
 import PostComments from "./Comments";
+import DeletePost from "./DeletePost";
+import { Link } from "react-router";
+
 export default function Post() {
   // const [showAllComment, setShowAllComment] = useState(true);
   // function ShowAllcomments(commentCount){
@@ -27,7 +24,8 @@ export default function Post() {
   //   }
   // }
   const [openpostId, setPostId] = useState<string | null>(null);
-  const { token } = useContext(AuthContext);
+  const { token , userId} = useContext(AuthContext);
+  
   const { isError, isFetching, data, isLoading, error, refetch } = useQuery({
     queryKey: ["posts"],
     queryFn: getAllPosts,
@@ -88,7 +86,7 @@ export default function Post() {
       <>
         <h1 className="text-center text-sm font-bold text-red-600">
           {" "}
-          {error?.response.data.message}{" "}
+          {error?.response?.data.message}{" "}
         </h1>
         <button
           onClick={refetch}
@@ -102,27 +100,85 @@ export default function Post() {
   return (
     <>
       {postsList?.map((post: Post) => {
+        
         return (
           <>
             <article
               key={post._id}
               className="[overflow-anchor:none] bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3"
             >
-              <div className="flex items-center gap-3">
-                <img
-                  src={post.user.photo}
-                  alt={post.user.name}
-                  className="w-10 h-10 rounded-full object-cover border border-slate-200"
-                />
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    {post.user.name}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    @{post.user.username} ·{" "}
-                    {new Date(post.createdAt).toLocaleString()} · {post.privacy}
-                  </p>
+              <div className="flex items-center  justify-between gap-3">
+                <div className="flex items-center  justify-between gap-3">
+                  <img
+                    src={post.user.photo}
+                    alt={post.user.name}
+                    className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                  />
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {post.user.name}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      @{post.user.username} ·{" "}
+                      {new Date(post.createdAt).toLocaleString()} ·{" "}
+                      {post.privacy}
+                    </p>
+                  </div>
                 </div>
+
+                {
+                  userId===post.user._id && <Dropdown>
+                  <Button isIconOnly aria-label="Menu" variant="secondary">
+                    <EllipsisVertical className="outline-none" />
+                  </Button>
+                  <Dropdown.Popover>
+                    <Dropdown.Menu
+                      onAction={(key) => {
+                        if (key === "update-post") {
+                          console.log("Update post:", post._id);
+                          // handleUpdate(post)
+                        }
+                        if (key === "delete-post") {
+                          console.log("Delete post:", post._id);
+                          // handleDelete(post._id)
+                        }
+                      }}
+                    >
+                      <Dropdown.Section>
+                        <Header>Actions</Header>
+                        <Dropdown.Item id="update-post" textValue="Update post">
+                          <div className="flex h-8 items-start justify-center pt-px">
+                            <Pencil className="size-4 shrink-0 text-muted" />
+                          </div>
+                          <div className="flex flex-col">
+                            <Label>Update</Label>
+                            <Description>Edit post details</Description>
+                          </div>
+                          <Kbd
+                            className="ms-auto"
+                            slot="keyboard"
+                            variant="light"
+                          >
+                            <Kbd.Abbr keyValue="command" />
+                            <Kbd.Content>E</Kbd.Content>
+                          </Kbd>
+                        </Dropdown.Item>
+                      </Dropdown.Section>
+
+                      <Separator />
+
+                      <DeletePost postID={post._id} />
+
+                    </Dropdown.Menu>
+                  </Dropdown.Popover>
+                </Dropdown>
+
+
+                }
+                  
+
+                
+                
               </div>
 
               <p className="text-sm text-slate-800 leading-relaxed">
@@ -130,11 +186,13 @@ export default function Post() {
               </p>
 
               {post.image && (
-                <img
-                  src={post.image}
-                  alt="Post attachment"
-                  className="w-full max-h-96 object-cover rounded-xl border border-slate-100"
-                />
+                <Link to={'/home/PostDetails/'+ post._id}>
+                  <img
+                    src={post.image}
+                    alt="Post attachment"
+                    className="w-full max-h-96 object-cover rounded-xl border border-slate-100"
+                  />
+                </Link>
               )}
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
